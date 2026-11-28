@@ -1,0 +1,148 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#14102a"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><title>Quêtes</title>
+<style>
+:root{--bg:#14102a;--p:#221a44;--p2:#322868;--t:#f3eeff;--m:#9a90c8;--a:#ffcc33;--g:#4be08a}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--t);font:15px/1.4 ui-monospace,Menlo,Consolas,monospace;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(84px + env(safe-area-inset-bottom,0px))}
+h2,h3{margin:14px 0 8px}h3{color:var(--a);font-size:14px}
+small{color:var(--m);display:block}
+.c{display:flex;align-items:center;gap:8px;background:var(--p);border:2px solid var(--p2);border-radius:8px;padding:10px;margin-bottom:8px}
+.c.ok{border-color:var(--g);opacity:.7}.i{flex:1;min-width:0}
+button{font:inherit;color:var(--t);background:var(--p2);border:2px solid #4a3d8f;border-radius:6px;padding:8px 12px;min-height:40px}
+.k{width:44px;height:44px;font-size:22px}.x{background:none;border:0;color:var(--m);padding:4px 8px;min-height:0}
+.br{height:10px;background:#0c0a1c;border:2px solid var(--p2);border-radius:5px;overflow:hidden;margin:4px 0}.br i{display:block;height:100%;background:var(--a)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--p);border-top:2px solid var(--p2);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;border-radius:0;background:none;font-size:11px;padding:8px 0}nav .on{color:var(--a)}
+#fab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:28px;background:var(--a);color:#14102a;font-size:30px;border:0;padding:0}
+.md{position:fixed;inset:0;background:#000b;display:flex;align-items:flex-end;z-index:5}
+.mb{background:var(--bg);border:2px solid var(--p2);width:100%;max-height:90%;overflow:auto;padding:14px;border-radius:14px 14px 0 0}
+.l{display:block;width:100%;margin-top:8px;text-align:left}.p{background:var(--a);color:#14102a;text-align:center}.z{background:none}
+label{display:block;margin-top:10px;color:var(--m);font-size:13px}
+input,select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;color:var(--t);background:var(--p);border:2px solid var(--p2);border-radius:6px;padding:8px}
+input[type=checkbox]{display:inline;width:auto}
+.hero{text-align:center;padding:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bd{background:var(--p);border:3px solid;border-radius:8px;padding:8px;text-align:center;font-size:12px}.bd.lk{filter:grayscale(1);opacity:.45}
+.ch button{margin:4px 4px 0 0;font-size:12px;min-height:32px;padding:4px 8px}
+#ts{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:0;right:0;z-index:9;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px}
+.t{background:var(--a);color:#14102a;padding:8px 14px;border-radius:8px;font-weight:bold;animation:pop .3s}
+.t.big{font-size:22px;padding:16px 24px;border:3px solid #fff}
+@keyframes pop{from{transform:scale(.5);opacity:0}}
+.rb{border:2px dashed var(--p2);border-radius:8px;padding:8px;margin:12px 0}
+.row{display:flex;gap:6px;align-items:center}
+</style></head><body>
+<div id="v"></div><button id="fab">+</button><div id="mo"></div><div id="ts"></div>
+<nav><button data-t="q" onclick="go('q')">⚔️<br>Quêtes</button><button data-t="g" onclick="go('g')">🎯<br>Objectifs</button><button data-t="h" onclick="go('h')">🧙<br>Héros</button><button data-t="m" onclick="go('m')">📈<br>Suivi</button><button data-t="b" onclick="go('b')">🏅<br>Badges</button><button data-t="s" onclick="go('s')">⚙️<br>Réglages</button></nav>
+<script>
+const $=s=>document.querySelector(s),K='quetes-rpg-v1';
+const DN=['Facile','Moyen','Difficile','Épique','Légendaire'],DX=[10,25,50,100,200],FM={d:1,w:2.5,m:5},FN={d:'Du jour',w:'De la semaine',m:'Du mois'};
+const ST=['Force','Endurance','Intelligence','Discipline','Esprit'],TT=['Novice','Aventurier','Guerrier','Légende'];
+const GN=['Moyen terme','Long terme','Légendaire'],GX=[150,400,1000];
+const GT=[["Courir 10 km",10,"km",1],["Session d'étude de 3 h",180,"min",1],["100 pompes en une série",100,"",0],["Lire un livre entier",300,"pages",1],["Marcher 20 km",20,"km",1]];
+const C={'💪 Sport':{'Haut du corps':['Pompes|c|20|2','Pompes diamant|c|10|3','Pompes inclinées|c|15|1','Dips sur chaise|c|15|2','Pompes pike|c|10|3'],'Jambes':['Squats|c|30|2','Fentes|c|20|2','Squats sautés|c|20|3','Chaise murale (sec)|c|45|2','Montées de mollets|c|30|1'],'Abdos et gainage':['Planche (sec)|c|60|2','Gainage latéral (sec)|c|30|2','Crunchs|c|30|1','Relevés de jambes|c|20|2','Mountain climbers|c|40|2'],'Cardio / dehors':['Course (km)|c|5|3','Marche (km)|c|3|1','Burpees|c|15|3','Jumping jacks|c|50|1','Corde à sauter|c|100|2','Escaliers (étages)|c|10|2','Tractions (barre)|c|8|3'],'Souplesse':['Étirements (min)|c|10|1','Yoga (min)|c|20|2','Mobilité (min)|c|10|1']},
+'🏠 Quotidien':{'Maison':['Faire le lit|k|1|1','Vaisselle|k|1|1','Lessive|k|1|2','Ménage|k|1|2','Ranger|k|1|1','Cuisiner|k|1|2','Courses|k|1|2'],'Perso':["Sortir prendre l'air|k|1|1",'Douche|k|1|1']},
+'📚 Études':{'Études':['Réviser (min)|c|45|2','Lire (pages)|c|20|1','Devoirs|k|1|2','Apprendre une langue (min)|c|15|1','Projet perso (min)|c|60|3']},
+'🧘 Bien-être':{'Bien-être':["Boire de l'eau (verres)|c|8|1",'Dormir à l\'heure|k|1|2','Méditer (min)|c|10|1','Pas d\'écran avant de dormir|k|1|2','Journal|k|1|1']}};
+const CK=Object.keys(C),FL=[];CK.forEach(c=>Object.keys(C[c]).forEach(s=>C[c][s].forEach(e=>FL.push([c,s,e]))));
+const pe=e=>{const[n,t,g,d]=e.split('|');return{n,t,g:+g,d:+d-1}};
+const stOf=(c,s)=>c.includes('Sport')?(/Haut|Jambes/.test(s)?0:1):c.includes('Études')?2:c.includes('Quotidien')?3:4;
+const P={y:'#ffcc33',o:'#ff8a1f',r:'#ff5d73',w:'#fff',g:'#9aa3c7',b:'#4aa8ff',n:'#6b4423'};
+const SP={star:["...yy...","...yy...","yyyyyyyy",".yyyyyy.","..yyyy..",".yyyyyy.",".yy..yy.","yy....yy"],sword:[".......w","......ww",".....ww.","y...ww..",".y.ww...","..yw....",".nny....","nn.y...."],flame:["...r....","..rr....","..rro...",".rroor..",".rooyor.","rooyyoor","rooyyoor",".rooooo."],heart:["........",".rr..rr.","rrrrrrrr","rrwrrrrr","rrrrrrrr",".rrrrrr.","..rrrr..","...rr..."],trophy:["yyyyyyyy","y.yyyy.y","y.yyyy.y",".yyyyyy.","..yyyy..","...yy...","..yyyy..",".nnnnnn."],shield:["gggggggg","gbbbbbbg","gbbwbbbg","gbbwbbbg",".gbbbbg.",".gbbbbg.","..gbbg..","...gg..."],bolt:["....yy..","...yy...","..yy....",".yyyyyy.","...yy...","..yy....",".yy.....","yy......"],moon:["..yyyy..",".yy.....","yy......","yy......","yy......",".yy.....","..yyyy..","........"]};
+const HR=["...hhhh...","..hhhhhh..","..hssssh..","..sdssds..","...ssss...",".cttttttc.","scttttttcs","scttttttcs",".ckkkkkkc.","..pppppp..","..pp..pp..","..pp..pp..","..ff..ff.."];
+const HT=[{t:'#8a6a4a',k:'#8a6a4a'},{t:'#3f9b5b',k:'#6b4423'},{t:'#9aa3c7',k:'#ffcc33',c:'#c0394f'},{t:'#ffcc33',k:'#fff',c:'#7a3cff'}];
+const RC=['#cd7f32','#c0c0c0','#ffcc33','#c46bff'],RN=['Bronze','Argent','Or','Légendaire'];
+const BD=[['star','Première quête','Terminer 1 quête',0,s=>s.n>=1],['star','Échauffement','10 quêtes terminées',0,s=>s.n>=10],['sword','Habitué','50 quêtes terminées',1,s=>s.n>=50],['sword','Vétéran','200 quêtes terminées',2,s=>s.n>=200],['sword','Machine','500 quêtes terminées',3,s=>s.n>=500],
+['flame','Sur la lancée','Série de 3 jours',0,s=>s.best>=3],['flame','Semaine de feu','Série de 7 jours',1,s=>s.best>=7],['flame','Inarrêtable','Série de 30 jours',2,s=>s.best>=30],['flame','Légende vivante','Série de 100 jours',3,s=>s.best>=100],
+['heart','Niveau 5','Atteindre le niveau 5',0,s=>s.lv>=5],['heart','Niveau 10','Atteindre le niveau 10',1,s=>s.lv>=10],['heart','Niveau 20','Atteindre le niveau 20',2,s=>s.lv>=20],['heart','Niveau 35','Atteindre le niveau 35',3,s=>s.lv>=35],
+['trophy','Premier grand objectif','Terminer un grand objectif',1,s=>s.gd>=1],['trophy','Grand ambitieux','Terminer 3 grands objectifs',2,s=>s.gd>=3],['trophy','Conquérant','Terminer un objectif légendaire',3,s=>s.gl>=1],
+['star','Journée parfaite','Finir toutes tes quêtes du jour (3 min.)',1,s=>s.perf],['moon','Noctambule','Terminer une quête après 23 h',1,s=>s.late,1]];
+ST.forEach((n,i)=>BD.push([['sword','bolt','star','shield','heart'][i],'Maître · '+n,n+' : 300 XP cumulés',1,s=>(s.sx[i]||0)>=300]));
+[[25,'Régulier',0,'star'],[100,'Assidu',1,'sword'],[1000,'Titan',3,'sword']].forEach(([n,t,r,i])=>BD.push([i,t,n+' quêtes terminées',r,s=>s.n>=n]));
+[[15,2],[50,3]].forEach(([n,r])=>BD.push(['heart','Niveau '+n,'Atteindre le niveau '+n,r,s=>s.lv>=n]));
+[[14,'Deux semaines de feu',1],[60,'Forge ardente',2],[365,'Année de légende',3]].forEach(([n,t,r])=>BD.push(['flame',t,'Série de '+n+' jours',r,s=>s.best>=n]));
+[[5,'Aventurier accompli',2],[10,'Maître des objectifs',3]].forEach(([n,t,r])=>BD.push(['trophy',t,'Terminer '+n+' grands objectifs',r,s=>s.gd>=n]));
+ST.forEach((n,i)=>{const ic=['sword','bolt','star','shield','heart'][i];BD.push([ic,'Initié · '+n,n+' : 100 XP cumulés',0,s=>(s.sx[i]||0)>=100],[ic,'Légende · '+n,n+' : 1000 XP cumulés',2,s=>(s.sx[i]||0)>=1000])});
+[[1000,'Millier',1],[5000,'Cinq mille',2],[20000,'Vingt mille',3]].forEach(([n,t,r])=>BD.push(['star',t,n+' XP au total',r,s=>s.xp>=n]));
+[[10,'Collectionneur',0],[20,'Organisé',1]].forEach(([n,t,r])=>BD.push(['shield',t,'Avoir '+n+' quêtes actives',r,s=>s.qn>=n]));
+BD.push(['moon','Lève-tôt','Terminer une quête avant 7 h',1,s=>s.early,1],['shield','Sauvé par le gel','Utiliser un gel de série',0,s=>s.fzu,1]);
+BD.push(['star','Premier suivi','Ajouter une première mesure',0,s=>s.me>=1],['bolt','Suivi sérieux','Ajouter 10 mesures',1,s=>s.me>=10]);
+const DEF={q:[],g:[],xp:0,sx:{},b:{},dx:{},sc:0,sd:'',best:0,n:0,rand:true,pick:null,hc:0,sk:0,fz:1,m:[]};
+let S={...DEF,...JSON.parse(localStorage.getItem(K)||'{}')},T='q';
+const sv=()=>localStorage.setItem(K,JSON.stringify(S));
+const dk=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dd=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
+const pk=f=>{const d=new Date();if(f=='m')return dk().slice(0,7);if(f=='w')d.setDate(d.getDate()-(d.getDay()+6)%7);return dk(d)};
+const pv=f=>{const d=new Date();if(f=='d')d.setDate(d.getDate()-1);else if(f=='w')d.setDate(d.getDate()-(d.getDay()+6)%7-7);else{d.setDate(1);d.setMonth(d.getMonth()-1)}return f=='m'?dk(d).slice(0,7):dk(d)};
+const need=n=>n<5?40+15*n:100+(n-4)*30;
+const lv=x=>{let n=1;while(x>=need(n)){x-=need(n);n++}return[n,x,need(n)]};
+const bar=(a,b)=>`<div class=br><i style="width:${Math.min(100,a/b*100)}%"></i></div>`;
+const px=(rows,pal,sz)=>`<svg viewBox="0 0 ${rows[0].length} ${rows.length}" width="${sz}" shape-rendering="crispEdges">${rows.map((l,y)=>[...l].map((c,x)=>pal[c]?`<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[c]}"/>`:'').join('')).join('')}</svg>`;
+const tier=n=>n<5?0:n<10?1:n<20?2:3;
+const xpOf=q=>Math.round(DX[q.d]*FM[q.f]);
+function toast(m,big){const e=document.createElement('div');e.className='t'+(big?' big':'');e.textContent=m;$('#ts').append(e);setTimeout(()=>e.remove(),big?2600:1800)}
+function give(x,st){const o=lv(S.xp)[0];S.xp+=x;if(st!=null)S.sx[st]=(S.sx[st]||0)+x;const n=lv(S.xp)[0];if(n>o)toast('NIVEAU '+n+' !',1)}
+function checkB(){let ch=1;while(ch){ch=0;const s={n:S.n,best:S.best,lv:lv(S.xp)[0],gd:S.g.filter(g=>g.done).length,gl:S.g.filter(g=>g.done&&g.sz==2).length,sx:S.sx,late:S.late,perf:S.perf,xp:S.xp,qn:S.q.length,early:S.early,fzu:S.fzu,me:S.m.reduce((a,m)=>a+m.e.length,0)};BD.forEach(b=>{if(!S.b[b[1]]&&b[4](s)){S.b[b[1]]=dk();ch=1;give([20,50,100,250][b[3]]);toast('🏅 '+b[1],1)}})}}
+function fin(){checkB();sv();render()}
+function win(q,key){const td=dk(),y=new Date();y.setDate(y.getDate()-1);q.s=q.l==pv(q.f)?q.s+1:1;q.l=key;
+ if(S.sd!=td){const g=S.sd?dd(S.sd,td):9;if(g==1)S.sc++;else if(g==2&&S.fz>0){S.fz--;S.fzu=1;S.sc++;toast('❄️ Gel de série utilisé')}else S.sc=1;S.sd=td;if(S.sc%7==0)S.fz=Math.min(2,S.fz+1)}S.best=Math.max(S.best,S.sc);S.n++;
+ const sb=q.s>=30?.5:q.s>=7?.25:q.s>=3?.1:0;let x=Math.round(xpOf(q)*(1+sb));x=Math.max(0,Math.min(x,400-(S.dx[td]||0)));S.dx[td]=(S.dx[td]||0)+x;
+ if(new Date().getHours()>=23)S.late=1;if(new Date().getHours()<7)S.early=1;
+ const dl=S.q.filter(z=>z.f=='d');if(dl.length>=3&&dl.every(z=>((z.p||{})[td]||0)>=z.g))S.perf=1;
+ give(x,q.st);toast('+'+x+' XP'+(sb?' (🔥 +'+sb*100+'%)':''))}
+function setv(id,v){const q=S.q.find(x=>x.id==id),key=pk(q.f);q.p=q.p||{};q.dn=q.dn||{};q.p[key]=Math.max(0,v);if(v>=q.g&&!q.dn[key]){q.dn[key]=1;win(q,key)}fin()}
+const cur=q=>(q.p||{})[pk(q.f)]||0,stp=q=>q.g>=100?10:q.g>=30?5:1;
+const tg=id=>{const q=S.q.find(x=>x.id==id);setv(id,cur(q)>=q.g?0:q.g)};
+const ad=(id,d)=>{const q=S.q.find(x=>x.id==id);setv(id,cur(q)+d*stp(q))};
+const st=id=>{const q=S.q.find(x=>x.id==id),v=prompt('Valeur actuelle ?',cur(q));if(v!=null)setv(id,+v||0)};
+const dq=id=>{if(confirm('Supprimer cette quête ?')){S.q=S.q.filter(x=>x.id!=id);fin()}};
+function qc(q){const v=cur(q),ok=v>=q.g;return`<div class="c ${ok?'ok':''}"><div class=i><b>${q.n}</b><small>${DN[q.d]} · ${xpOf(q)} XP${q.s?' · 🔥'+q.s:''}</small></div>${q.t=='k'?`<button class=k onclick="tg('${q.id}')">${ok?'✔':''}</button>`:`<button onclick="ad('${q.id}',-1)">−</button><span onclick="st('${q.id}')">${v}/${q.g}</span><button onclick="ad('${q.id}',1)">+${stp(q)}</button>`}<button class=x onclick="dq('${q.id}')">✕</button></div>`}
+function rp(){const td=dk();if(!S.pick||S.pick.k!=td){const ex=new Set(S.q.map(q=>q.n));S.pick={k:td,l:FL.map((x,i)=>i).filter(i=>!ex.has(pe(FL[i][2]).n)).sort(()=>Math.random()-.5).slice(0,3)};sv()}return S.pick}
+function ac(i){const[c,s,e]=FL[i],p=pe(e);S.q.push({id:Date.now()+'',n:p.n,t:p.t,g:p.g,d:p.d,f:'d',st:stOf(c,s),s:0,p:{},dn:{}});S.pick.l=S.pick.l.filter(x=>x!=i);fin()}
+const sc=()=>{if(!S.sd)return 0;const g=dd(S.sd,dk());return g<=1||(g==2&&S.fz>0)?S.sc:0};
+function qv(){const[n,x,nx]=lv(S.xp);let h=`<div class=row><b>Niv. ${n}</b><div style="flex:1">${bar(x,nx)}</div><b>🔥${sc()} ❄️${S.fz}</b></div>`;
+ if(S.rand){const p=rp();if(!p.h)h+=`<div class=rb><b>🎲 Quêtes du jour (facultatif)</b>${p.l.map(i=>{const e=pe(FL[i][2]);return`<div class=row style="margin-top:6px"><div class=i>${e.n}<small>${e.t=='c'?'objectif '+e.g:'à cocher'} · ${DN[e.d]}</small></div><button onclick="ac(${i})">Accepter</button></div>`}).join('')}<div class=row style="margin-top:8px"><button onclick="S.pick=null;fin()">↻ Relancer</button><button onclick="S.pick.h=1;fin()">Masquer</button></div></div>`}
+ ['d','w','m'].forEach(f=>{const L=S.q.filter(q=>q.f==f);if(L.length)h+=`<h3>${FN[f]}</h3>`+L.map(qc).join('')});
+ return h+(S.q.length?'':'<p style="margin-top:20px">Aucune quête. Appuie sur + pour créer la première.</p>')}
+function mo(h){$('#mo').innerHTML=h?`<div class=md><div class=mb>${h}</div></div>`:''}
+function nq(){mo('<h3>Nouvelle quête</h3>'+CK.map((c,i)=>`<button class=l onclick="ns(${i})">${c}</button>`).join('')+'<button class=l onclick="nf()">✏️ Créer ma propre quête</button><button class="l z" onclick="mo()">Annuler</button>')}
+function ns(ci){const c=CK[ci];mo(`<h3>${c}</h3>`+Object.keys(C[c]).map((s,i)=>`<button class=l onclick="ne(${ci},${i})">${s}</button>`).join('')+`<button class=l onclick="nf(${ci})">✏️ Créer ma propre quête</button><button class="l z" onclick="nq()">← Retour</button>`)}
+function ne(ci,si){const c=CK[ci],s=Object.keys(C[c])[si];mo(`<h3>${s}</h3>`+C[c][s].map((e,i)=>`<button class=l onclick="nf(${ci},${si},${i})">${pe(e).n}</button>`).join('')+`<button class=l onclick="nf(${ci},${si})">✏️ Créer ma propre quête</button><button class="l z" onclick="ns(${ci})">← Retour</button>`)}
+function nf(ci,si,ei){let e={n:'',t:'k',g:1,d:1},s=3;if(ci!=null){const c=CK[ci],k=Object.keys(C[c]);s=stOf(c,k[si||0]);if(ei!=null)e=pe(C[c][k[si]][ei])}
+ mo(`<h3>Quête</h3><label>Nom<input id=fn value="${e.n}"></label><label>Type<select id=ft><option value=k ${e.t=='k'?'selected':''}>Case à cocher<option value=c ${e.t=='c'?'selected':''}>Compteur</select></label><label>Objectif (compteur)<input id=fg type=number min=1 value=${e.g}></label><label>Difficulté<select id=fd>${DN.map((d,i)=>`<option value=${i} ${i==e.d?'selected':''}>${d} (${DX[i]} XP)`).join('')}</select></label><label>Fréquence<select id=ff><option value=d>Chaque jour<option value=w>Chaque semaine<option value=m>Chaque mois</select></label><label>Stat du héros<select id=fs>${ST.map((x,i)=>`<option value=${i} ${i==s?'selected':''}>${x}`).join('')}</select></label><button class="l p" onclick="sq()">Créer la quête</button><button class="l z" onclick="mo()">Annuler</button>`)}
+function sq(){const n=$('#fn').value.trim();if(!n)return;const t=$('#ft').value;S.q.push({id:Date.now()+'',n,t,g:t=='k'?1:Math.max(1,+$('#fg').value||1),d:+$('#fd').value,f:$('#ff').value,st:+$('#fs').value,s:0,p:{},dn:{}});mo();fin()}
+function gvw(){const L=S.g.filter(g=>!g.done),D=S.g.filter(g=>g.done);const c=g=>`<div class="c ${g.done?'ok':''}" style="display:block"><b>🎯 ${g.n}</b><small>${GN[g.sz]} · +${GX[g.sz]} XP${g.dl?' · avant le '+g.dl:''}</small>${g.t>1?bar(g.p,g.t)+`<small>${g.p}/${g.t} ${g.u}</small>`:''}${g.done?'<small>✔ Accompli le '+g.done+'</small>':`<div class=row style="margin-top:6px">${g.t>1?`<button onclick="gp('${g.id}')">+ Progrès</button>`:''}<button onclick="gdn('${g.id}')">✔ Terminé</button><button class=x onclick="dg('${g.id}')">✕</button></div>`}</div>`;
+ return'<h3>Grands objectifs</h3>'+(L.length?L.map(c).join(''):'<p>Aucun objectif en cours. Appuie sur + : le premier débloque un badge.</p>')+(D.length?'<h3>Accomplis</h3>'+D.map(c).join(''):'')}
+function ng(){mo(`<h3>Grand objectif</h3><div class=ch>${GT.map((g,i)=>`<button onclick="gc(${i})">${g[0]}</button>`).join('')}</div><label>Nom<input id=gn></label><label>Taille<select id=gz>${GN.map((n,i)=>`<option value=${i}>${n} (+${GX[i]} XP)`).join('')}</select></label><label>Cible chiffrée (vide = case à cocher)<input id=gt type=number min=1></label><label>Unité<input id=gu placeholder="km, min, pages…"></label><label>Date limite (facultatif)<input id=gd type=date></label><button class="l p" onclick="sg()">Créer l'objectif</button><button class="l z" onclick="mo()">Annuler</button>`)}
+function gc(i){const g=GT[i];$('#gn').value=g[0];$('#gt').value=g[1];$('#gu').value=g[2];$('#gz').value=g[3]}
+function sg(){const n=$('#gn').value.trim();if(!n)return;S.g.push({id:Date.now()+'',n,sz:+$('#gz').value,t:+$('#gt').value||1,u:$('#gu').value,p:0,dl:$('#gd').value,done:''});mo();fin()}
+function gdone(g){if(g.done)return;g.done=dk();g.p=g.t;give(GX[g.sz],3);toast('🎯 Objectif accompli ! +'+GX[g.sz]+' XP',1)}
+function gp(id){const g=S.g.find(x=>x.id==id),v=prompt('Ajouter combien ? '+g.u,'1');if(v==null)return;g.p=Math.min(g.t,g.p+(+v||0));if(g.p>=g.t)gdone(g);fin()}
+function gdn(id){if(confirm('Marquer comme terminé ?')){gdone(S.g.find(x=>x.id==id));fin()}}
+function dg(id){if(confirm('Supprimer cet objectif ?')){S.g=S.g.filter(x=>x.id!=id);fin()}}
+function hv(){const[n,x,nx]=lv(S.xp),ti=tier(n),pal={h:HC[S.hc],s:SK[S.sk],d:'#14102a',p:'#3a3a6a',f:'#241c44',...HT[ti]},nxt=[5,10,20][ti];
+ return`<div class=hero style="${ti==3?'filter:drop-shadow(0 0 10px #ffcc33)':''}">${px(HR,pal,170)}</div><h2 style="text-align:center">${TT[ti]} · Niv. ${n}</h2>${bar(x,nx)}<small>${x}/${nx} XP · ${S.xp} XP au total${nxt?' · évolution au niveau '+nxt:''}</small><small>🔥 Série : ${sc()} j · ❄️ ${S.fz} gel · meilleure : ${S.best} j · ${S.n} quêtes</small><div class=row style="margin-top:10px">Cheveux ${sw(HC,S.hc,'sh')}</div><div class=row style="margin-top:6px">Peau ${sw(SK,S.sk,'ss')}</div><h3>Stats</h3>`+ST.map((s,i)=>{const v=S.sx[i]||0,l=Math.floor(Math.sqrt(v/20))+1,lo=20*(l-1)**2,hi=20*l*l;return`<div>${s} · niv. ${l}${bar(v-lo,hi-lo)}</div>`}).join('')+wk()+cal()}
+function bv(){const got=BD.filter(b=>S.b[b[1]]).length;return`<h3>Badges ${got}/${BD.length}</h3><div class=grid>`+BD.map(b=>{const g=S.b[b[1]];return`<div class="bd ${g?'':'lk'}" style="border-color:${RC[b[3]]}">${px(SP[b[0]],P,44)}<br><b>${g||!b[5]?b[1]:'???'}</b><small>${g||!b[5]?b[2]:'Badge secret'}</small><small>${RN[b[3]]}</small></div>`}).join('')+'</div>'}
+function ex(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='quetes-sauvegarde.json';a.click()}
+function im(f){f.text().then(t=>{try{S={...DEF,...JSON.parse(t)};fin()}catch(e){alert('Fichier invalide')}})}
+function stv(){return`<h3>Réglages</h3><label><input type=checkbox ${S.rand?'checked':''} onchange="S.rand=this.checked;fin()"> Quêtes aléatoires du jour</label><small>XP : plafond de 400 par jour. Bonus de série : +10 % (3 j), +25 % (7 j), +50 % (30 j).</small><h3>Sauvegarde</h3><button class=l onclick="ex()">💾 Exporter mes données</button><label>Importer une sauvegarde<input type=file accept=".json" onchange="im(this.files[0])"></label><button class=l style="margin-top:20px" onclick="if(confirm('Tout effacer ?')){S={...DEF};fin()}">🗑️ Tout réinitialiser</button>`}
+const HC=['#4a2e1b','#14102a','#e8c25a','#c0394f','#7a3cff','#dddddd'],SK=['#f2c9a0','#e0a878','#b9774a','#8a5a3a','#5a3a26','#fbe0cc'];
+const sw=(a,cur,fn)=>a.map((c,i)=>`<button onclick="${fn}(${i})" style="width:32px;height:32px;min-height:0;padding:0;background:${c};border:3px solid ${i==cur?'#fff':'transparent'}"></button>`).join('');
+const sh=i=>{S.hc=i;sv();render()},ss=i=>{S.sk=i;sv();render()};
+function wk(){let t=0,h='<h3>7 derniers jours</h3><div style="display:flex;gap:4px;align-items:flex-end;height:70px">';for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const x=S.dx[dk(d)]||0;t+=x;h+=`<div style="flex:1;text-align:center"><div style="height:${Math.max(3,x/400*60)}px;background:var(--a)"></div><small>${'DLMMJVS'[d.getDay()]}</small></div>`}return h+`</div><small>${t} XP cette semaine · ${Object.values(S.dx).filter(x=>x>0).length} jours actifs</small>`}
+function cal(){const d=new Date(),y=d.getFullYear(),m=d.getMonth(),n=new Date(y,m+1,0).getDate(),o=(new Date(y,m,1).getDay()+6)%7;let h='<h3>Calendrier</h3><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12px">'+'LMMJVSD'.split('').map(x=>`<small>${x}</small>`).join('')+'<i></i>'.repeat(o);for(let i=1;i<=n;i++){const k=dk(new Date(y,m,i)),x=S.dx[k]||0;h+=`<div style="padding:6px 0;border-radius:4px;background:${x?`rgba(255,204,51,${Math.min(1,.35+x/300)})`:'var(--p)'};color:${x?'#14102a':'var(--m)'};${k==dk()?'outline:2px solid var(--t)':''}">${i}</div>`}return h+'</div>'}
+const MP=[['Poids','kg'],['Tour de taille','cm'],['Max pompes','rép'],['Max planche','sec'],['Temps 5 km','min']];
+const fd=d=>d.slice(8)+'/'+d.slice(5,7),nm2=s=>+String(s).replace(',','.');
+function chart(P){if(P.length<2)return`<small>${P.length?'Ajoute une 2e mesure pour voir la courbe.':'Ajoute une première mesure.'}</small>`;const W=320,H=110,n=P.length,v=P.map(p=>p[1]),lo=Math.min(...v),hi=Math.max(...v),r=hi-lo||1,X=i=>30+i*(W-40)/(n-1),Y=x=>H-14-(x-lo)/r*(H-28),t='fill="#9a90c8" font-size="10"';
+ return`<svg viewBox="0 0 ${W} ${H+14}" width="100%"><line x1="30" y1="${H-14}" x2="${W-10}" y2="${H-14}" stroke="#322868"/><polyline fill="none" stroke="#ffcc33" stroke-width="2" points="${P.map((p,i)=>X(i)+','+Y(p[1])).join(' ')}"/>${P.map((p,i)=>`<rect x="${X(i)-2}" y="${Y(p[1])-2}" width="4" height="4" fill="#fff"/>`).join('')}<text x="0" y="14" ${t}>${hi}</text><text x="0" y="${H-14}" ${t}>${lo}</text><text x="30" y="${H+10}" ${t}>${fd(P[0][0])}</text><text x="${W-10}" y="${H+10}" text-anchor="end" ${t}>${fd(P[n-1][0])}</text></svg>`}
+function mv(){const ks=Object.keys(S.dx).sort().slice(-30);let c=0;
+ return'<h3>Suivi</h3>'+`<div class=c style="display:block"><b>XP gagnée (cumul, 30 jours)</b>${chart(ks.map(k=>[k,c+=S.dx[k]]))}</div>`+(S.m.length?'':'<p style="margin:12px 0">Suis ton poids, ton tour de taille ou tes records : appuie sur +.</p>')+S.m.map(m=>{const l=m.e[m.e.length-1],f=m.e[0],d=l?Math.round((l[1]-f[1])*100)/100:0;return`<div class=c style="display:block"><div class=row><b class=i>${m.n}</b><b>${l?l[1]+' '+m.u:'—'}</b></div>${m.e.length>1?`<small>${d>0?'+':''}${d} ${m.u} depuis le ${fd(f[0])}</small>`:''}${chart(m.e.slice(-30))}<div class=row style="margin-top:6px"><button onclick="am('${m.id}')">+ Mesure</button><button onclick="um('${m.id}')">↶ Annuler</button><button class=x onclick="dm('${m.id}')">✕</button></div></div>`}).join('')}
+function nm(){mo(`<h3>Nouveau suivi</h3><div class=ch>${MP.map((p,i)=>`<button onclick="mc(${i})">${p[0]}</button>`).join('')}</div><label>Nom<input id=mn></label><label>Unité<input id=mu placeholder="kg, cm, rép…"></label><label>Première valeur (facultatif)<input id=m0 inputmode=decimal></label><button class="l p" onclick="sm()">Créer le suivi</button><button class="l z" onclick="mo()">Annuler</button>`)}
+function mc(i){$('#mn').value=MP[i][0];$('#mu').value=MP[i][1]}
+function put(m,v){const t=dk();m.e=m.e.filter(x=>x[0]!=t);m.e.push([t,v]);m.e.sort((a,b)=>a[0]<b[0]?-1:1)}
+function sm(){const n=$('#mn').value.trim();if(!n)return;const m={id:Date.now()+'',n,u:$('#mu').value,e:[]},r=$('#m0').value,v=nm2(r);if(r.trim()&&!isNaN(v))put(m,v);S.m.push(m);mo();fin()}
+function am(id){const m=S.m.find(x=>x.id==id),r=prompt('Valeur du jour ('+m.u+') ?');if(r==null)return;const v=nm2(r);if(!r.trim()||isNaN(v)){alert('Entre un nombre.');return}put(m,v);fin()}
+const um=id=>{S.m.find(x=>x.id==id).e.pop();fin()},dm=id=>{if(confirm('Supprimer ce suivi ?')){S.m=S.m.filter(x=>x.id!=id);fin()}};
+function go(t){T=t;render()}
+function render(){$('#v').innerHTML={q:qv,g:gvw,h:hv,m:mv,b:bv,s:stv}[T]();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==T));const f=$('#fab');f.style.display='qgm'.includes(T)?'block':'none';f.onclick={q:nq,g:ng,m:nm}[T]}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+render();
+</script></body></html>
